@@ -1,0 +1,88 @@
+{
+  "name": "media-converter",
+  "productName": "MediaConverter",
+  "version": "1.4.0",
+  "description": "画像・動画をオフラインで一括変換するアプリ",
+  "main": "main.js",
+  "author": "izumi",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "fetch-ffmpeg": "bash scripts/fetch-ffmpeg.sh",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.duckale.mediaconverter",
+    "productName": "MediaConverter",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "ffargs.js",
+      "renderer/**"
+    ],
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.utilities",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "identity": null,
+      "extraResources": [
+        {
+          "from": "bin/darwin-arm64",
+          "to": "bin"
+        }
+      ]
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "extraResources": [
+        {
+          "from": "bin/win32-x64",
+          "to": "bin"
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^43.1.0",
+    "electron-builder": "^26.15.3"
+  },
+  "dependencies": {
+    "heic-decode": "^2.1.0"
+  }
+}

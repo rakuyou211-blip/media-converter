@@ -1,0 +1,62 @@
+# タグ v* を push すると Mac(dmg/zip)・Windows(exe/zip) をそれぞれのOSでビルドし、
+# パッケージ版を HEIC 変換で自己診断してから GitHub Release(ドラフト)に添付する。
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci
+      - name: Fetch FFmpeg binaries
+        run: bash scripts/fetch-ffmpeg.sh
+      - name: Build macOS (arm64)
+        run: npm run dist:mac
+      - name: Self-test packaged app (HEIC decode + bundled FFmpeg)
+        run: MC_SELFTEST="$PWD/test/sample.heic" "dist/mac-arm64/MediaConverter.app/Contents/MacOS/MediaConverter"
+      - name: Upload macOS artifacts to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            dist/*.dmg
+            dist/*-mac.zip
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci
+      - name: Fetch FFmpeg binaries
+        shell: bash
+        run: bash scripts/fetch-ffmpeg.sh
+      - name: Build Windows (x64)
+        run: npm run dist:win
+      # 実 Windows 上で、同梱 ffmpeg.exe と WASM HEIC デコードが動くことを確認する
+      - name: Self-test packaged app (HEIC decode + bundled FFmpeg)
+        shell: cmd
+        run: |
+          set MC_SELFTEST=%CD%\test\sample.heic
+          "dist\win-unpacked\MediaConverter.exe"
+      - name: Upload Windows artifacts to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            dist/*.exe
+            dist/*-win.zip
