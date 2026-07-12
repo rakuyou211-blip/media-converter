@@ -1,8 +1,21 @@
-# MediaConverter — 一括メディア変換 / Batch Media Converter
+<h1 align="center">🔄 一括メディア変換 — MediaConverter</h1>
 
-画像・動画・音声をまとめて別形式に変換するデスクトップアプリ（Electron製）。**完全オフライン**で動作します（変換エンジンの FFmpeg を同梱）。UIは日本語/英語切替対応。
+<p align="center">
+  <b>画像・動画・音声を、ドラッグ＆ドロップでまとめて変換。ぜんぶオフライン。</b><br>
+  <sub>Windows / macOS 対応 ・ 日本語 / English</sub>
+</p>
 
-*An offline batch media converter for Windows & macOS. UI available in Japanese and English (auto-detected, switchable in-app).*
+<p align="center">
+  <img src="docs/screenshot.png" alt="MediaConverter のスクリーンショット" width="720">
+</p>
+
+「この写真、JPEGにしたいだけなのに」「動画をLINEで送れるサイズにしたい」——
+そんな時、変換サイトを探してファイルをアップロードして…って、ちょっと面倒だし、正直ちょっと不安ですよね。
+
+このアプリは、**ファイルを外に一切送りません**。変換エンジン（FFmpeg）をまるごと同梱しているので、
+ネットに繋がっていなくても動きます。窓にファイルを放り込んで、変換先を選んで、ボタンを押すだけ。何百枚でもまとめてどうぞ。
+
+*A drag-and-drop batch converter for images, video and audio — 100% offline, nothing ever leaves your computer. Runs on Windows & macOS, in Japanese or English.*
 
 ## 対応形式
 
@@ -60,15 +73,15 @@ npm run dist:mac               # Mac版ビルド (dmg/zip, Apple Silicon)
 npm run dist:win               # Windows版ビルド (インストーラ/zip, x64)
 ```
 
-FFmpeg は [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) の GPL ビルド（FFmpeg 6.0）を使用しています。
+FFmpeg は [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) の GPL ビルド（FFmpeg 6.0）を使用しています。`fetch-ffmpeg.sh` はダウンロードした各バイナリを **SHA256 で照合**し、壊れた・改竄された・中途のファイルを配置しません。
 
 ### リリース（自動ビルド）
 
-`v*` 形式のタグを push すると GitHub Actions が Mac / Windows 両方をビルドし、ドラフトの Release に添付します（[.github/workflows/release.yml](.github/workflows/release.yml)）。
+`v*` 形式のタグを push すると GitHub Actions が **macOS ランナーで Mac版を、Windows ランナーで Windows版を**それぞれビルドし、各OS上でパッケージ版を HEIC 変換により自己診断してからドラフトの Release に添付します（[.github/workflows/release.yml](.github/workflows/release.yml)）。
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.4.0
+git push origin v1.4.0
 # Actions 完了後、Releases のドラフトを確認して公開
 ```
 
@@ -93,8 +106,9 @@ git push origin v1.1.0
 - `main.js` — Electron メインプロセス。FFmpeg の起動・進捗解析・並列キュー（画像3並列、音声2並列、動画は逐次）。HEIC は [heic-decode](https://github.com/catdad-experiments/heic-decode)（WASM版libheif）でRGBA展開して ffmpeg へパイプ
 - `ffargs.js` — FFmpeg 引数の構築（画質・リサイズを反映する純粋関数。node 単体でテスト可能）
 - `preload.js` — レンダラーとの安全なブリッジ
-- `renderer/` — UI（日本語）
-- `scripts/fetch-ffmpeg.sh` — FFmpeg バイナリの取得
+- `renderer/` — UI。`i18n.js` に日本語/英語の文言テーブル
+- `scripts/fetch-ffmpeg.sh` — FFmpeg バイナリの取得（SHA256 照合つき）
+- `test/sample.heic` — CI 自己診断用の小さな HEIC フィクスチャ
 - `build/icon.png` — アプリアイコン（electron-builder が icns/ico に自動変換）
 
 ## ライセンス
